@@ -14,7 +14,13 @@ import random
 import sys
 from pathlib import Path
 
-from croustillant_classifier.classify import category_type, decide, head, name_type
+from croustillant_classifier.classify import (
+    category_type,
+    decide,
+    head,
+    hint_type,
+    name_type,
+)
 
 
 def arbitrate(t, conf, src, review, llm_t, votes, by_name, by_head, hint):
@@ -101,7 +107,7 @@ def main() -> None:
     for k, c in canon.items():
         hint = hints[k].most_common(1)[0][0] if hints[k] else None
         by_name, by_head = name_type(c["label"]), head_rules.get(head(c["label"]))
-        t, conf, src, review = decide(votes[k], by_name, by_head, hint)
+        t, conf, src, review = decide(votes[k], by_name, by_head, hint, hint_type(c["label"]))
         if review and k in llm:
             t, conf, src, review = arbitrate(t, conf, src, review, llm[k], votes[k], by_name, by_head, hint)
         results.append({"key": k, "label": c["label"], "type": t, "confidence": conf, "source": src,

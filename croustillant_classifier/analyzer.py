@@ -25,7 +25,7 @@ from importlib import resources
 from pathlib import Path
 
 from .canon import Lexicon, split_plate, vegetarian_components
-from .classify import category_type, decide, head, name_type
+from .classify import category_type, decide, head, hint_type, name_type
 from .parse import KIND_DISH, Parsed, parse
 
 import collections
@@ -39,7 +39,7 @@ class Component:
     key: str                   # clé du plat canonique
     type: str                  # type proposé (ENTREE, PLAT, …)
     confidence: float
-    source: str                # name | section | menus | head | none
+    source: str                # name | section | menus | head | hint | none
     vegetarian: bool
     review: list[str] = field(default_factory=list)
 
@@ -93,7 +93,7 @@ class Classifier:
             # poids minimal qu'il faut pour être prise en compte par `decide`
             votes = collections.Counter({cat_t: 2}) if cat_t and i == 0 else collections.Counter()
             t, conf, src, review = decide(votes, name_type(part), self.head_rules.get(head(part)),
-                                          p.section_hint if i == 0 else None)
+                                          p.section_hint if i == 0 else None, hint_type(part))
             if t == "INFO":
                 # servi dans une catégorie d'information : on garde la trace, pas un plat
                 p.kind, p.info_kind = "INFO", "CATEGORY"

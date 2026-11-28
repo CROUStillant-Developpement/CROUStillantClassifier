@@ -109,7 +109,7 @@ Dans [CROUStillant](https://github.com/CROUStillant-Developpement/CROUStillant),
 | 1. Parsing | `parse.py` | Extrait points, prix, allergènes, origines, labels, régime, préfixes de section ; détecte les informations (fermetures, horaires, application...) |
 | 2. Découpage | `canon.py` | Découpe les plateaux (`,` `/` `+` `ou` `-`) seulement si chaque morceau est un plat connu ; rattache les sauces au plat qui les précède |
 | 3. Clé canonique | `canon.py` | Ignore casse, accents, ordre des mots, mots outils, quantités, pluriel ; corrige abréviations et fautes de frappe connues |
-| 4. Type | `classify.py` | Règles sur le nom, puis catégories de menu, puis mot de tête ; en cas de contradiction, le plat part en revue |
+| 4. Type | `classify.py` | Règles sur le nom, puis catégories de menu, puis mot de tête, puis indices faibles du nom (« Pâtes sauce… », « Poêlée de… ») ; en cas de contradiction ou d'indice faible, le plat part en revue |
 
 **Types** : `ENTREE`, `PLAT`, `ACCOMPAGNEMENT`, `DESSERT`, `FROMAGE`, `BOISSON`, `FORMULE`, `AUTRE`.
 
@@ -132,7 +132,7 @@ Quelques choix de conception :
 | `V_COMPOSITION_TYPEE` | Type d'une occurrence = type par défaut, sauf réinterprétation par la catégorie |
 
 > [!IMPORTANT]
-> Un plat canonique existant n'est **jamais modifié** par l'ingestion : un type corrigé à la main en base fait foi.
+> Un plat canonique existant n'est **pas modifié** par l'ingestion : un type corrigé à la main en base fait foi. Seule exception : un plat resté en `AUTRE` (jamais revu) prend le type d'une occurrence mieux renseignée.
 
 # 🛠️ • Pipeline hors-ligne
 

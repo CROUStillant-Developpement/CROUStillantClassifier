@@ -2,7 +2,13 @@ import collections
 
 import pytest
 
-from croustillant_classifier.classify import category_type, decide, head, name_type
+from croustillant_classifier.classify import (
+    category_type,
+    decide,
+    head,
+    hint_type,
+    name_type,
+)
 
 
 @pytest.mark.parametrize("cat, t", [
@@ -15,6 +21,13 @@ from croustillant_classifier.classify import category_type, decide, head, name_t
     # catégories vagues ou mélangées : pas de vote
     ("A la carte", None), ("Formule panini", None), ("Entrées / desserts", None), ("Fromage/dessert", None),
     ("Menu midi", None), ("Self", None),
+    # variantes numérotées, par salle ou par prix
+    ("1 - hors d'oeuvres", "ENTREE"), ("Entrees 1 point", "ENTREE"), ("Entrées : 2 boucliers", "ENTREE"),
+    ("Salades - crudités", "ENTREE"), ("2 - plats chauds", "PLAT"), ("Plats chauds de 3,60€ à 5,30€", "PLAT"),
+    ("Plat du jour - choix 2", "PLAT"), ("Rez de chaussée : plats du jour", "PLAT"), ("Sandwich du mois", "PLAT"),
+    ("Rez de chaussée : garnitures", "ACCOMPAGNEMENT"), ("Desserts du jour", "DESSERT"),
+    ("Desserts ( 1 point)", "DESSERT"), ("1 dessert au choix", "DESSERT"), ("Viennoiseries ht", "DESSERT"),
+    ("Les plats du jour et garnitures", None), ("Desserts et autres", None),
 ])
 def test_category_type(cat, t):
     assert category_type(cat) == t
@@ -43,6 +56,8 @@ def test_category_type(cat, t):
     ("Muffin caramel beurre salé", "DESSERT"), ("Tarte tatin caramel au caramel salé", "DESSERT"),
     # la raclette est le plat, pas le fromage
     ("Raclette", "PLAT"),
+    # l'article n'est retiré que suivi d'une espace ("Légumes" ne devient pas "gumes")
+    ("Légumes vapeur", "ACCOMPAGNEMENT"), ("Lentilles", "ACCOMPAGNEMENT"), ("Les frites", "ACCOMPAGNEMENT"),
 ])
 def test_name_type(label, t):
     assert name_type(label) == t
@@ -61,3 +76,36 @@ def test_decide_conflict_goes_to_review():
 def test_decide_info_category():
     t, *_ = decide(collections.Counter({"INFO": 100}), None, None, None)
     assert t == "INFO"
+
+
+@pytest.mark.parametrize("label, t", [
+    ("Tortelini à la crème", "PLAT"), ("Pâtes sauce carbonara ou sauce volaille miel/moutarde", "PLAT"),
+    ("Box tortellini bœuf sauce tomate", "PLAT"), ("Lasagnes", "PLAT"), ("Pâtes coudes", "ACCOMPAGNEMENT"),
+    ("Féculents d'hiver", "ACCOMPAGNEMENT"), ("Légumes cuisinés", "ACCOMPAGNEMENT"),
+    ("Poêlée de carottes miel et cumin", "ACCOMPAGNEMENT"), ("Écraser de pomme de terre", "ACCOMPAGNEMENT"),
+    ("Riz aux champignons, poulet sauce aigre- douce", "PLAT"), ("Lentilles paysanne sans lardons", "ACCOMPAGNEMENT"),
+    ("Poêlée de légumes tofu, sauce au curry japonais", "PLAT"), ("Blé thaï pané", "PLAT"),
+    ("Baguette coleslaw", "PLAT"), ("Hamburger poulet/frites", "PLAT"), ("Edition limitée : le dark", "PLAT"),
+    ("Canette rôtie sauce champignon", "PLAT"), ("Basse côte, frites supp", "PLAT"), ("Dalh coco", "PLAT"),
+    ("Jambon blanc/jambon cru/assiette de maquereau", "ENTREE"), ("Duo nem et samoussa", "ENTREE"),
+    ("Pâté forestier ou antigaspi", "ENTREE"), ("Houmous de carotte", "ENTREE"), ("Coleslaw aux fruits secs", "ENTREE"),
+    ("Tarte pomme amande/banane", "DESSERT"), ("Pain chocolat, croissant, chausson aux pommes", "DESSERT"),
+    ("Panacotta chocolat", "DESSERT"), ("Nutella banane", "DESSERT"), ("Torsades, macatias, beignets", "DESSERT"),
+    ("Chausson fromager tomate", "PLAT"), ("Jus végétal", "BOISSON"),
+    # pas des plats : informations, listes d'ingrédients
+    ("Le pain est compris dans le repas", None), ("(lardons, crème, farine, ail, oignons, vin blanc)", None),
+    ("Thon, échalotte, lait, farine, ail, crème, fumé de poisson", None), ("Pensez a vos couverts", None),
+    ("Bonjour", None),
+])
+def test_hint_type(label, t):
+    assert hint_type(label) == t
+
+
+def test_decide_hint_is_last_resort():
+    # l'indice ne passe qu'après les menus, et le plat reste à revoir
+    t, _conf, src, review = decide(collections.Counter(), None, None, None, "PLAT")
+    assert (t, src) == ("PLAT", "hint") and review
+    t, *_ = decide(collections.Counter({"ENTREE": 5}), None, None, None, "PLAT")
+    assert t == "ENTREE"
+    t, *_ = decide(collections.Counter(), "DESSERT", None, None, "PLAT")
+    assert t == "DESSERT"
