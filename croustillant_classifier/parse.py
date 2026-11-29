@@ -102,7 +102,8 @@ _INFO_RULES: list[tuple[str, re.Pattern]] = [
         r"|^(le\s+)?(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)s?\b"
         r"(?!.*\b(poulet|boeuf|bœuf|porc|poisson|p[aâ]tes|riz|salade|frites|pizza)\b)"
         r"|^(uniquement|sauf|seulement)\s+le\b"
-        r"|\bau\s+choix\s+parmi\b|\blarge\s+choix\b|\bsont\s+([eé]galement\s+)?propos[eé]s\b", re.I)),
+        r"|\bau\s+choix\s+parmi\b|\blarge\s+choix\b|\bsont\s+([eé]galement\s+)?propos[eé]s\b"
+        r"|^jpo\b|\bjourn[eé]es?\s+portes?\s+ouvertes?\b", re.I)),
     # phrase adressée aux convives : "Notre équipe sera ravie de vous accueillir…"
     ("NOTICE", re.compile(r"^(?=.{30,}).*\b(vous|nous|notre|votre|vos|nos|[eé]quipe)\b", re.I)),
 ]

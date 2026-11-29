@@ -193,6 +193,17 @@ SEPARATORS = [
 
 _SAUCE = re.compile(r"^(sauce|jus|coulis|nappage|vinaigrette)\b", re.I)
 
+# Listes de choix découpées même quand un morceau est inconnu du lexique
+_LIST_SEPARATORS = ("alt", "dash")
+_LIST_MIN_PARTS = 3
+
+
+def _typed(part: str) -> bool:
+    """Le morceau ressemble à un plat : une règle de nom ou un indice lui donne un type."""
+    from .classify import hint_type, name_type   # import local : classify n'importe pas canon
+
+    return name_type(part) is not None or hint_type(part) is not None
+
 
 def _expand_ellipsis(first: str, part: str, lex: Lexicon) -> str:
     """"Éclair vanille ou chocolat" : "chocolat" → "Éclair chocolat" si ce plat existe."""
@@ -209,11 +220,16 @@ def split_plate(name: str, lex: Lexicon) -> tuple[list[str], str | None]:
     Découpe un libellé en composants si — et seulement si — chaque morceau est
     lui-même un plat connu. Renvoie (composants, séparateur utilisé ou None).
     """
-    if CONTAINERS.match(name) or not re.search(r"[,/;+]|\s-\s|\bou\b", name, re.I):
+    if not re.search(r"[,/;+]|\s-\s|\bou\b", name, re.I):
         return [name], None
+    # "Tarte poireaux, chèvre" est un seul plat : après un contenant, seules les vraies listes
+    # (au moins trois choix séparés par "ou" ou " - ") sont découpées
+    container = bool(CONTAINERS.match(name))
     for label, rx in SEPARATORS:
+        if container and label not in _LIST_SEPARATORS:
+            continue
         parts = [p.strip(" .-") for p in rx.split(name) if p.strip(" .-")]
-        if len(parts) < 2:
+        if len(parts) < 2 or (container and len(parts) < _LIST_MIN_PARTS):
             continue
         if label in ("alt", "slash"):
             parts = parts[:1] + [_expand_ellipsis(parts[0], p, lex) for p in parts[1:]]
@@ -222,7 +238,13 @@ def split_plate(name: str, lex: Lexicon) -> tuple[list[str], str | None]:
         for part in parts:
             sub, _ = split_plate(part, lex)
             flat.extend(sub)
-        if all(lex.is_known(p) for p in flat):
+        if container and not all(lex.is_known(p) or _typed(p) for p in flat):
+            continue
+        # une vraie liste ("Tarte aux pêches ou coulommiers ou beignets pomme",
+        # "Pommes de terre à la ciboulette - poêlée de légumes - purée de carottes") est découpée
+        # quand chaque morceau est un plat connu ou reconnu par les règles de type
+        is_list = label in _LIST_SEPARATORS and len(flat) >= _LIST_MIN_PARTS
+        if all(lex.is_known(p) for p in flat) or (is_list and all(lex.is_known(p) or _typed(p) for p in flat)):
             # une sauce appartient au plat qui la précède : "Boulette agneau, sauce moutarde"
             merged: list[str] = []
             for p in flat:

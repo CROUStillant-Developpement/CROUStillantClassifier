@@ -160,6 +160,7 @@ def test_station_and_section_prefixes():
     ("Jeudi      de 11h45  a 13h20", "NOTICE"),
     ("Service de 11h30 à 13h30", "NOTICE"),
     ("Bon appétit et bonne reprise", "NOTICE"),
+    ("Jpo", "NOTICE"), ("Journée portes ouvertes le 28 février", "NOTICE"),
 ])
 def test_info(raw, info):
     p = parse(raw)

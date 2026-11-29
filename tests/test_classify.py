@@ -58,6 +58,7 @@ def test_category_type(cat, t):
     ("Raclette", "PLAT"),
     # l'article n'est retiré que suivi d'une espace ("Légumes" ne devient pas "gumes")
     ("Légumes vapeur", "ACCOMPAGNEMENT"), ("Lentilles", "ACCOMPAGNEMENT"), ("Les frites", "ACCOMPAGNEMENT"),
+    ("Accompagnés de riz, grains et rougails", "ACCOMPAGNEMENT"), ("Tarte aux pêches", "DESSERT"),
 ])
 def test_name_type(label, t):
     assert name_type(label) == t
@@ -89,6 +90,7 @@ def test_decide_info_category():
     ("Canette rôtie sauce champignon", "PLAT"), ("Basse côte, frites supp", "PLAT"), ("Dalh coco", "PLAT"),
     ("Jambon blanc/jambon cru/assiette de maquereau", "ENTREE"), ("Duo nem et samoussa", "ENTREE"),
     ("Pâté forestier ou antigaspi", "ENTREE"), ("Houmous de carotte", "ENTREE"), ("Coleslaw aux fruits secs", "ENTREE"),
+    ("Perle au saumon", "PLAT"), ("Frito mistro", "PLAT"), ("Crêpe jambon", "PLAT"),
     ("Tarte pomme amande/banane", "DESSERT"), ("Pain chocolat, croissant, chausson aux pommes", "DESSERT"),
     ("Panacotta chocolat", "DESSERT"), ("Nutella banane", "DESSERT"), ("Torsades, macatias, beignets", "DESSERT"),
     ("Chausson fromager tomate", "PLAT"), ("Jus végétal", "BOISSON"),

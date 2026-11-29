@@ -55,6 +55,14 @@ def lex():
     ("Boulette agneau, sauce moutarde", ["Boulette agneau sauce moutarde"]),
     ("Salade de blé/tomates/maïs", ["Salade de blé/tomates/maïs"]),       # contenant : pas de découpage
     ("Poisson pané, purée de céleri", ["Poisson pané, purée de céleri"]),  # morceau inconnu : pas de découpage
+    # vraies listes (3 choix ou plus) : découpées même après un contenant ou avec un morceau inconnu
+    ("Tarte aux pêches ou coulommiers ou beignets pomme", ["Tarte aux pêches", "Coulommiers", "Beignets pomme"]),
+    ("Quiche lorraine ou tarte aux poireaux ou salade de chou rouge carotte ou pâté forestier",
+     ["Quiche lorraine", "Tarte aux poireaux", "Salade de chou rouge carotte", "Pâté forestier"]),
+    ("Pommes de terre quartier à la ciboulette - poêlée de légumes - purée de carottes",
+     ["Pommes de terre quartier à la ciboulette", "Poêlée de légumes", "Purée de carottes"]),
+    ("Tarte poireaux, chèvre", ["Tarte poireaux, chèvre"]),               # contenant, deux morceaux : un seul plat
+    ("Pizza margherita ou reine", ["Pizza margherita ou reine"]),
 ])
 def test_split(lex, name, parts):
     assert split_plate(name, lex)[0] == parts
