@@ -161,6 +161,17 @@ def test_station_and_section_prefixes():
     ("Service de 11h30 à 13h30", "NOTICE"),
     ("Bon appétit et bonne reprise", "NOTICE"),
     ("Jpo", "NOTICE"), ("Journée portes ouvertes le 28 février", "NOTICE"),
+    ("Salle fermée service a l'etage", "CLOSURE"), ("Salle femée", "CLOSURE"), ("Ffermé", "CLOSURE"),
+    ("Fertme", "CLOSURE"), ("Ferrié", "CLOSURE"), ("Mouvement social ce jour", "CLOSURE"),
+    ("Espace privatise", "CLOSURE"), ("Le self sera exceptionnellement suspendu en salle des personnels", "CLOSURE"),
+    ("Susceptible d'etre modfiee", "NOTICE"), ("(susceptible d'êre modifié)", "NOTICE"),
+    ("Bon anniversaire larissa", "NOTICE"), ("Bonne vacance", "NOTICE"), ("Merci et bonne journee", "NOTICE"),
+    ("Voir les affiches dans l'entrée", "NOTICE"), ("Consultable sur place", "NOTICE"),
+    ("Http://www.crous-toulouse.fr/restauration", "NOTICE"), ("Oiseau.blanc@crous-grenoble.fr", "NOTICE"),
+    ("Suite à une panne technique", "NOTICE"), ("Chaine réservée pour un groupe", "NOTICE"), ("Test1", "NOTICE"),
+    ("(viandes origine france)", "NOTICE"), ("Né : france/élevé : france/abattu : france", "NOTICE"),
+    ("(tomate, origan, ail, oignon)", "NOTICE"), ("(contient du laitage)", "NOTICE"),
+    ("Pesto, oignons, lait, farine, ail, crème", "NOTICE"),
 ])
 def test_info(raw, info):
     p = parse(raw)
@@ -170,6 +181,9 @@ def test_info(raw, info):
 @pytest.mark.parametrize("raw", [
     "Poulet fermier rôti", "Œufs de ferme brouillés", "Poisson du jour sauce bercy",
     "Salade du jour piémontaise fromage", "Couscous merguez",
+    "Gâteau anniversaire 70 ans du crous", "Salade de lentilles (maïs,olive,pdt,huile d'olive,sel,poivre)",
+    "Carottes (ail, persil, huile d'olive, vinaigre balsamique)", "Lait", "Céleri",
+    "Aiguillette de poulet panée, gratin choux fleurs, écrasé de pommes de terre à l'huile d'olive, sauce froide",
 ])
 def test_not_info(raw):
     assert parse(raw).kind == "DISH"
@@ -211,3 +225,9 @@ def test_leading_connectors(raw, name):
 def test_generic_and_case():
     assert "generic" in parse("Plat du jour").flags
     assert parse("POULET BASQUAISE").name == "Poulet basquaise"
+
+
+@pytest.mark.parametrize("raw, ids", [("Gluten", [1]), ("Gluten, moutarde", [1, 10]), ("Gluten, lait, œufs", [1, 3, 7])])
+def test_named_allergens_without_prefix(raw, ids):
+    p = parse(raw)
+    assert (p.kind, p.allergen_ids) == ("ALLERGENS", ids)

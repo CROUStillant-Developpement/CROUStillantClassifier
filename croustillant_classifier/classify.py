@@ -102,7 +102,7 @@ _DESSERT_HEADS = (
     r"fruits?|figues?|prunes?|peches?|cerises?|mirabelles?|rhubarbe|sucre|flan|normande|amandine|bourdaloue|"
     r"tatin|daim|noix\s+de\s+coco)|"
     r"tarte\s+tatin|cheesecake|cheese\s*cake|crepes?\s+(au\s+)?(sucre|chocolat|nutella|confiture|caramel)|"
-    r"fruit\s+frais|fruits\s+frais|fruits?\s+de\s+saison|corbeille\s+de\s+fruits|pruneaux")
+    r"past[ea]is\s+de\s+natas?|pateis\s+de\s+natas?|fruit\s+frais|fruits\s+frais|fruits?\s+de\s+saison|corbeille\s+de\s+fruits|pruneaux")
 NAME_RULES: list[tuple[str, str]] = [
     # desserts : têtes non ambiguës (n'importe quelle suite), fruits seuls, et quelques têtes ambiguës
     # seulement avec une suite sucrée ("Flan pâtissier" oui, "Flan de légumes" non)
@@ -130,7 +130,7 @@ NAME_RULES: list[tuple[str, str]] = [
      r"bouteille|canette|orange|pomme|abricot|ananas|exotique|de\s+saison|du\s+jour|cacao))*"
      r"(\s*(,|ou|/|et)\s+.*)?", "BOISSON"),
     # fromages seuls
-    (rf"({_CHEESES})(\s+(aop|bio|fermier|affine|du\s+jour|au\s+choix))?"
+    (rf"({_CHEESES})(\s+(aop|aoc|bio|fermier|affine|du\s+jour|au\s+choix))?"
      rf"(\s*(ou|/|,)\s*({_CHEESES})(\s+(aop|bio|fermier|affine))?)*", "FROMAGE"),
     # plats décidés à la main (choix éditorial, prioritaire sur les catégories)
     # "Raclette" seule est le plat (servie en plat dans 100 % des menus), pas le fromage
@@ -148,7 +148,7 @@ NAME_RULES: list[tuple[str, str]] = [
     # note sur les garnitures servies avec le plat : "Accompagnés de riz, grains et rougails"
     (r"(accompagne(e|s|es)?|servie?s?)\s+(de|d'|avec)\s+.*", "ACCOMPAGNEMENT"),
     # entrées
-    (r"(potage|soupe|veloute|creme\s+de\s+(legumes|potiron|poireaux|champignons|carottes|tomates?)|gaspacho|"
+    (r"(potage|soupe|veloute|creme\s+de\s+(legumes|potiron|potimarron|courges?|butternut|poireaux|champignons|carottes|tomates?)|gaspacho|"
      r"crudites|carottes\s+rapees|celeri\s+remoulade|betteraves?(\s+vinaigrette)?|taboule|"
      r"salade\s+(verte|composee|de\s+(tomates?|concombres?|lentilles|pommes\s+de\s+terre|riz|pates|ble|"
      r"chou|carottes|betteraves?|haricots|pois\s+chiches|museau|boulgour|quinoa|mais))|"
@@ -171,7 +171,7 @@ _SAVOURY = re.compile(
     r"\b((?<!beurre\s)(?<!caramel\s)salee?|legumes?|courgettes?|poireaux?|potirons?|potimarrons?|butternut|courges?|"
     r"brocolis?|epinards?|tomates?|champignons?|forestiere|oignons?|poivrons?|aubergines?|asperges?|"
     r"endives?|fenouil|petits?\s+pois|chevre|camembert|emmental|comte|roquefort|"
-    r"maroilles|mozzarella|feta|reblochon|fromages?(?!\s+blanc)|saumon|thon|poulet|volaille|"
+    r"maroilles|mozzarella|feta|reblochon|comtoise|fromages?(?!\s+blanc)|saumon|thon|poulet|volaille|"
     r"jambon|lardons?|chorizo|boeuf|viande|poissons?|crevettes?|surimi|foie\s+gras|olives?)\b")
 
 
@@ -206,11 +206,12 @@ def name_type(label: str) -> str | None:
 
 _PROTEIN = (r"poulet|dinde|volailles?|boeuf|veau|porc|agneau|canard|canette|magret|coquelet|lapin|jambon|"
             r"lardons?|chorizo|saucisses?|merguez|chipolatas?|steak|escalopes?|viande|poissons?|colin|lieu|"
-            r"merlu|cabillaud|saumon|thon|hoki|aiglefin|limande|daurade|dorade|tilapia|calamars?|crevettes?|"
-            r"moules|surimi|boulettes?|nuggets?|tenders|kebab|petit\s+sale|tofu|tofou")
+            r"merlus?|cabillaud|saumon|thon|hoki|aiglefin|limande|daurade|dorade|tilapia|calamars?|crevettes?|"
+            r"moules|surimi|boulettes?|nuggets?|tenders|kebab|petit\s+sale|tofu|tofou|seitan|pintades?|"
+            r"rougets?|encornets?|poulpes?|seiches?|gigolettes?|cerf|sanglier|chevreuil")
 _PASTA = (r"pates?|torsades?|tortis?|fusill?is?|pennes?|penn|tagl?i?a?tell?es?|coquill?ettes?|spaghettis?|"
           r"macaronis?|pepinettes?|coudes|tort+ell?in+is?|tortel+in+is?|ravioles?|raviolis?|capp?ell?ett?is?|"
-          r"agnolottis?|gnocchis?|lasagnes?|cannellonis?|nouilles?|crozets?|orecchiettes?|farfalles?")
+          r"agnolottis?|gnocchis?|lasagnes?|cann?e?l+oni?s?|nouilles?|crozets?|orecchiettes?|farfalles?")
 _HINT_RULES: list[tuple[str, str]] = [
     # boissons ("Smoothie au lait d'amandes", "Jus végétal", "Jus de fruit frais maison le velvet")
     (r"(smoothies?|jus\s+(de\s+fruits?|vegetal|frais|presse)|milk\s*shakes?)\b.*", "BOISSON"),
@@ -219,14 +220,14 @@ _HINT_RULES: list[tuple[str, str]] = [
      r"entremets?|cadre|dome|roule\s+aux\s+fruits|flan\s+(patissier|entremet|gelifie)|"
      r"creme\s+(liegeoise|mr|au\s+chocolat|chocolat|vanille|caramel|dessert)|pains?\s+(au\s+)?chocolat|"
      r"abricot\s+melba|banane\s+chocolat|vaille\s+caramel|nutella|confiture|bonbons(?!\s+piments?)|"
-     r"(mini\s+)?donuts?|(mini\s+)?beignets?\s*/\s*donuts?)\b.*|.*\bmacatias?\b.*", "DESSERT"),
+     r"(mini\s+)?donuts?|(mini\s+)?beignets?\s*/\s*donuts?)\b.*|.*\b(macatias?|meringues?)\b.*", "DESSERT"),
     (r"(st|saint)\s+marcell?in\b.*", "FROMAGE"),
     # charcuterie et assortiments froids, avant les viandes ("Jambon blanc", "Duo nem et samoussa")
     (r"(jambon\s+(sec|cru|blanc)|duos?\s+(de\s+)?nems?|artichaut|demi\s+pomelos|1/2\s+oeuf|samoss?as?|"
      r"samoussas?|bonbons\s+piments?|bouchons|buffet\s+d\s*'?\s*entrees|oeufs?\s+salade)\b.*", "ENTREE"),
     # pâtisseries avec une garniture sucrée ("Tarte pomme amande", "Beignets chocolat", "Tarte choc")
     (r"(tartes?|tartelettes?|gateaux?|cakes?|beignets?|crepes?|gaufres?|muffins?|cookies?|brownies?|"
-     r"feuillete|chaussons?|clafoutis?)\b.*\b(chocolat|choc|choco|caramel|vanille|citron|coco|pommes?|poires?|"
+     r"feuillete|chaussons?|clafoutis?|buches?|buchettes?|verrines?|roulee?s?|sables?)\b.*\b(chocolats?|choc|choco|gianduja|ganache|marrons?|agrumes|sucree|caramel|vanille|citron|coco|pommes?|poires?|"
      r"abricots?|framboises?|frampboise|fraises?|bananes?|mandarines?|passion|praline|meringuee|amandes?|peches?|"
      r"fruits?|cerises?|myrtilles?|nutella|sucre|confiture|pepites|speculoos|ttain|tatin|donuts?)\b.*",
      "DESSERT"),
@@ -235,22 +236,22 @@ _HINT_RULES: list[tuple[str, str]] = [
     (rf"(demi\s+)?({_PASTA})\b.*\b(sauce|sce|au|aux|a\s+la|a\s+l|al|alla|facon|bolo\w*|"
      r"carbo\w*|pesto|creme|cremes|fromages?|farcie?s?|chevre|ricotta|parmesan|gorgonzola|brie|"
      rf"emmental|champignons?|arr?abb?iat+a|napolitaine|forestiere|curry|ragout|{_PROTEIN})\b.*"
-     r"|(lasagnes?|cannellonis?)\b.*", "PLAT"),
+     r"|(lasagnes?|cann?e?l+oni?s?)\b.*", "PLAT"),
     # sandwichs, box, pizzas, tartes salées, snacks ("Edition limitée : le montréal" : sandwich du mois)
     (r"((past|pasta)\s+)?box\b.*|editions?\s+limit\w*\b.*|(petits?\s+)?bocaux\b.*|boite\s+a\s+pates?\b.*|"
      r"(baguettes?|demi\s+baguette|pain\s+(?!grille|est\b|supplementaire|compris|\d)\w+|tartines?|wraps?|"
      r"bagu?les?|bagels?|sodebo|"
-     r"demi\s+paninis?|paninis?|focc?acc?ia|fougasse|ciabatta|bao|banh\s+mi|h?a?m?burgers?|crousburger|hot\s*dogs?|"
+     r"demi\s+paninis?|paninis?|focc?acc?ia|fougasse|ciabatta|bao|banh\s+mi|h?a?m?burgers?|cheese\s*burgers?|pinsa|vol\s+au\s+vent|crousburger|hot\s*dogs?|"
      r"kebab|doner|tacos|faluche|bretzel|croques?|sandwich\w*|viennois\s+\w+|bruc?s?c?hett?a|flam|"
-     r"flamm?e?n?k\w+|taret\s+flambee|pizzas?|calzone|quiches?|tourtes?|tresse|feuillete|feuillette|"
+     r"flamm?e?n?k\w+|tare?t?\s+flambee|pizzas?|calzone|quiches?|tourtes?|tresse|feuillete|feuillette|"
      r"crossant|croissant\s+fromage|malicette|moricette|feuilletes|brick|bricks?|arancini|toast|chaussons?|"
      r"croustillant|ficelle|crepes?\s+(salee|au\s+fromage|fromage|jambon|champignons?|complete|oeuf|chevre|"
-     r"emmental|saumon|thon|poulet|forestiere|savoyarde|raclette)|pancakes?\s+\w+|poke|bowl|carnebo?wl|"
+     r"emmental|saumon|thon|poulet|volaille|forestiere|savoyarde|raclette|(aux\s+)?champign\w*)|pancakes?\s+\w+|poke|bowl|carnebo?wl|"
      r"sticks?\s+de\s+mozzarella|tartes?\s+(aux\s+leg|leg|en\s+bande|med\w*|meridional\w*|flambee|au\s+choix|"
      r"provencale)|"
      r"arte\s+courgettes)\b.*", "PLAT"),
     # viandes, poissons, plats mijotés et plats du monde
-    (rf"(1/2\s+|demi\s+)?({_PROTEIN}|ecalope|escaloppe|cuise|cuisses?|haut\s+de\s+cuisse|pill?ons?|ailes|wings|"
+    (rf"(1/2\s+|demi\s+)?({_PROTEIN}|(duo|trio)\s+de\s+({_PROTEIN})|hauts?\s+de\s+cuisses?|mijote\w*|ecalope|escaloppe|cuise|cuisses?|haut\s+de\s+cuisse|pill?ons?|ailes|wings|"
      r"echine|travers|rib.?s|basse\s+cote|hampe|bavette|faux\s+filet|entrecote|pave|filet|filete|panne|"
      r"poison|cordon|corbon|cervelas|knacks?|knakis?|chipos?|mergez|andouill?ett?e|diots?|godiveau|"
      r"boudin|galopin|normandin|emince|emincee|emine|saute|fricasse|fricassee|civet|navarin|blanquette|"
@@ -258,22 +259,24 @@ _HINT_RULES: list[tuple[str, str]] = [
      r"blanc\s+de\s+(poulet|dinde|volaille)|aigle\s+fin|orgetto|"
      r"korma|dh?a+[hl]+|dale|maffe|mafe|biryani|pad\s+thai|wok|whok|work|feijoada|bigos|rougaille|"
      r"romazz?ava|garam\s*massala|garamassala|masala|massala|viennoise|poutine|shepherd\w*|hachi|hachis|parmentier|moussaka|brandade|"
-     r"choucroute|tartiflette|croziflette|bisteu|jam\s*balaya|koshari|stamppot|feijoada|falafel\w*|"
+     r"choucroute|\w+flett?e|tartifelette|croutes?|mujaddara|kos[hb]ari|coucous|bisteu|jam\s*balaya|koshari|stamppot|feijoada|falafel\w*|"
      r"falafette|galettes?|galeette|aiguil\w*|auguil\w*|panee|egren\w*|egrain\w*|tofu|tofou|seitan|"
-     r"omelette|oeufs?\s+(brouilles|florentine)|fajidas|faritas|chik.n|chicke|grignottes?|"
+     r"omel+e?t+e|oeufs?\s+(brouilles|(mollets?\s+)?florentine)|fajidas|faritas|chik.n|chicke|grignottes?|"
      r"grill\s+wings|beignets?\s+de\s+(poisson|calamars?|crevettes?)|calmar|moules|tchouthouka|humitas|"
      r"orloff|chou\s+farci|petit\s+sale|rib|(ble|cereales?)\s+(\w+\s+)?panee?s?|panier\s+de\s+ble|"
      r"aile\s+de\s+raie|coeur\s+de\s+merlu|demi\s+lune\s+de\s+saumon|meru|boucane|flan\s+(au|de)\s+\w+|"
      r"beignets?\s+au\s+fromage|knak|fich.n\s+chips|sauerkrau\w*\s+kuchen|lauchtarte|bibeleskas|"
      r"francesinha|francsinha|patatje\s+oorlog|one\s+pot|carre\s+oriental|tagaliatelle|frito\s+mist?r?o)\b.*",
      "PLAT"),
+    (r"(?!(sauce|sce)\b).*\bkebabs?\b.*", "PLAT"),
     # entrées
     (r"(salade|salde|assiette\s+(de|anglaise)|carottes?\s+rapees?|carotte\s+rape|celeri|concombres?|"
      r"houmous|guacamole|tzatziki|mechouiya|radis|radi\s+s|pomelos|pamplemousse|bisque|soupe|veloute|potage|"
      r"bouillon|gaspa\w*|insalata|choux?\s+rouge\s+caesar|pickles|terrine|pete\s+de\s+foie|"
-     r"rosette|coppa|tomates?\s+(vinaigre\w*|confit\w*|tandoori)|endives\s+aux\s+noix|coleslaw)\b.*", "ENTREE"),
+     r"rosette|coppa|tomates?\s+(vinaigre\w*|confit\w*|tandoori)|endives\s+aux\s+noix|coleslaw|foie\s+gras|"
+     r"roulee?s?\s+(de\s+|d\s*'\s*)|verrines?\s+(de\s+|d\s*'\s*))\b.*", "ENTREE"),
     # garnitures : légumes, céréales, féculents
-    (r"(riz|rizotto|risotto|boulgh?our|pourgouri|ble|ebly|semoules?|quinoa|polenta|cereales?|lentilles?|"
+    (r"(riz|rizotto|risotto|boulgh?our|bouglh?our|fondue?\s+de\s+poireaux|pourgouri|ble|ebly|semoules?|quinoa|polenta|cereales?|lentilles?|"
      r"lentille|pois\s+chiches?|pois|haricots?|flageolets?|feves|petits?\s+pois\w*|carott?es?|carootes|"
      r"brocolis?|choux?(\s*-?\s*fleurs?|\s+fler|\s+de\s+bruxelles|\s+blanc|\s+rouge)?|chous|epinards?|"
      r"endives?|fenouil|poireaux?|navets?|panais|butternut|potiron|courges?|courgettes?|celeri|blettes|"
@@ -285,7 +288,7 @@ _HINT_RULES: list[tuple[str, str]] = [
      r"embeurree|demi\s+epi\s+de\s+mais|mais|edamame|edamane|shitake|egrene\s+de\s+legumes|melange\s+de|"
      rf"torsettes|{_PASTA})\b.*", "ACCOMPAGNEMENT"),
     # dernier recours : un nom inconnu « au/à la/aux » viande ou poisson est un plat ("Perle au saumon")
-    (rf"[a-z']+(\s+[a-z']+)?\s+(au|aux|a\s+la|a\s+l)\s+({_PROTEIN})\b.*", "PLAT"),
+    (rf"[a-z']+(\s+[a-z']+)?\s+(au|aux|a\s+la|a\s+l|de|d\s*')\s*({_PROTEIN})\b.*", "PLAT"),
 ]
 _HINT = [(re.compile(rx), t) for rx, t in _HINT_RULES]
 _PROTEIN_RX = re.compile(rf"\b({_PROTEIN})\b")

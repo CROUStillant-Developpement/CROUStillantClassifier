@@ -59,6 +59,8 @@ def test_category_type(cat, t):
     # l'article n'est retiré que suivi d'une espace ("Légumes" ne devient pas "gumes")
     ("Légumes vapeur", "ACCOMPAGNEMENT"), ("Lentilles", "ACCOMPAGNEMENT"), ("Les frites", "ACCOMPAGNEMENT"),
     ("Accompagnés de riz, grains et rougails", "ACCOMPAGNEMENT"), ("Tarte aux pêches", "DESSERT"),
+    ("Brie aoc", "FROMAGE"), ("Pateis de natas", "DESSERT"), ("Crème de courge & pousses d'épinards", "ENTREE"),
+    ("Tarte comtoise", "PLAT"),
 ])
 def test_name_type(label, t):
     assert name_type(label) == t
@@ -94,6 +96,22 @@ def test_decide_info_category():
     ("Tarte pomme amande/banane", "DESSERT"), ("Pain chocolat, croissant, chausson aux pommes", "DESSERT"),
     ("Panacotta chocolat", "DESSERT"), ("Nutella banane", "DESSERT"), ("Torsades, macatias, beignets", "DESSERT"),
     ("Chausson fromager tomate", "PLAT"), ("Jus végétal", "BOISSON"),
+    # bûches, verrines, roulés : dessert seulement avec une garniture sucrée
+    ("Bûche ganache chocolat", "DESSERT"), ("Buche poire-caramel beurre salé", "DESSERT"),
+    ("Buchette praliné gianduja", "DESSERT"), ("Verrine d'agrumes au sirop de thé vert", "DESSERT"),
+    ("Roulés crème de marron, framboise, chocolat", "DESSERT"), ("Sable noix de coco", "DESSERT"),
+    ("Bonhomme de neige en meringue", "DESSERT"), ("Buche pure chèvre", None),
+    ("Roulé de saumon au fromage frais", "ENTREE"), ("Verrine de surimi", "ENTREE"), ("Foie gras", "ENTREE"),
+    ("Veggiflette des pommes de terre et fromage raclette", "PLAT"), ("Munstiflette aux champignons", "PLAT"),
+    ("Tartifelette salade", "PLAT"), ("Cheeseburger", "PLAT"), ("Cannloni bolognaise", "PLAT"),
+    ("Pintade sauce champignons et fruit rouge", "PLAT"), ("Merlus au basilic et au citron", "PLAT"),
+    ("Duo de cabillaud et poulpe", "PLAT"), ("Hauts de cuisses de poulet farci au foie gras", "PLAT"),
+    ("Mijoté de cerf aux châtaignes", "PLAT"), ("Noix d'encornet au curry", "PLAT"), ("Omeltte", "PLAT"),
+    ("Carré de seitan provençale", "PLAT"), ("Gigolette de volaille, sauce aux champignons forestiers", "PLAT"),
+    ("Crêpe aux champignos", "PLAT"), ("Crepe volaille", "PLAT"), ("Vol au vent", "PLAT"), ("Pinsa", "PLAT"),
+    ("Tare flambée", "PLAT"), ("Kosbari", "PLAT"), ("Coucous du soleil", "PLAT"), ("Croûte forestière", "PLAT"),
+    ("Jardin d'orient kebab", "PLAT"), ("Sce poulet kébab", None), ("Pâtes encornets", "PLAT"),
+    ("Fondu de poireaux à la crème", "ACCOMPAGNEMENT"), ("Bouglour indienne, légumes verts", "ACCOMPAGNEMENT"),
     # pas des plats : informations, listes d'ingrédients
     ("Le pain est compris dans le repas", None), ("(lardons, crème, farine, ail, oignons, vin blanc)", None),
     ("Thon, échalotte, lait, farine, ail, crème, fumé de poisson", None), ("Pensez a vos couverts", None),

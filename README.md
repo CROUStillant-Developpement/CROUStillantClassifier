@@ -175,6 +175,15 @@ uv run python -m tools.load_db
 > [!WARNING]
 > Toute modification des règles change les clés : incrémenter `VERSION` dans `croustillant_classifier/analyzer.py`. La tâche complète réanalysera alors les libellés. Ne plus relancer `tools.load_db` une fois le worker déployé : il efface aussi les corrections faites à la main.
 
+Un ajout de règles de **type** ou d'**informations** ne change pas les clés : on peut garder la même `VERSION` (les libellés déjà analysés ne sont pas repris) et rattraper la base avec un script SQL, généré en lecture seule puis relu avant exécution :
+
+```bash
+uv run python -m tools.fix_types              # → out/003_fix_types.sql
+psql "$DSN" -f out/003_fix_types.sql
+```
+
+Il retype les plats canoniques restés en `AUTRE` grâce aux nouvelles règles de nom (jamais une revue humaine, ni un `AUTRE` choisi par le LLM sauf règle de nom précise), et passe en `INFO` / `ALLERGENS` les libellés qui n'étaient pas des plats (composants retirés, plats canoniques orphelins supprimés).
+
 # 📃 • Crédits
 
 - [CROUStillant Développement](https://croustillant.menu/fr/about#team) - L'équipe de CROUStillant Développement

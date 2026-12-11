@@ -87,7 +87,11 @@ _INFO_RULES: list[tuple[str, re.Pattern]] = [
         r"|^ferm[eé]e?s?\b|\bfermeture\b|\bferm[eé]e?s?\s+(le|du|les|ce|pour|jusqu|a\s+partir|exceptionnellement|aujourd)"
         r"|\br[eé]ouverture\b|\bvacances\b|\bcong[eé]s?\b|\bpas\s+de\s+(service|restauration|repas)\b"
         r"|\bgr[eè]ve\b|\bjour\s+f[eé]ri[eé]\b|\btravaux\b|exceptionnellement\s+ferm|\bferm[eé]e?s?\s*[.!]*$"
-        r"|\bpas\s+de\s+prestations?\b"
+        r"|\bpas\s+de\s+prestations?\b|\baucune\s+prestation\b"
+        # "Salle fermée", "Salle femée", "Ffermé", "Fermeé", "Fertme", "Ferrié", "Gréve"
+        r"|\bsalles?\s+(est\s+)?fe?r?m[eé]e?s?\b|^f+e?r?t?m(e[eé]|[eé]|er)s?\b|^f+e?r?t?mes?\s*[.!]*$|^f[eé]rr?i[eé]e?\b|\bgr[eé]ve\b"
+        r"|\bmouvement\s+social\b|\bprivatis[eé]e?s?\b|\bsuspendue?s?\b|\bcoupure\s+d.\s*[eé]lectricit"
+        r"|\bfortement\s+perturb"
         r"|\b(is|are|will\s+be)\s+closed\b|\bclosed\s+(on|from|until|today)\b"
         r"|\b(est|sont)\s+(en\s+(r[eé]paration|panne)|indisponibles?|hors\s+service)\b", re.I)),
     ("APP", re.compile(r"t[eé]l[eé]charge[zr]?|\bapplication\b|\bappli\b|\bizly\b|\bqr\s*code\b|\bclick\s*(and|&|n)\s*collect\b", re.I)),
@@ -103,9 +107,24 @@ _INFO_RULES: list[tuple[str, re.Pattern]] = [
         r"(?!.*\b(poulet|boeuf|bœuf|porc|poisson|p[aâ]tes|riz|salade|frites|pizza)\b)"
         r"|^(uniquement|sauf|seulement)\s+le\b"
         r"|\bau\s+choix\s+parmi\b|\blarge\s+choix\b|\bsont\s+([eé]galement\s+)?propos[eé]s\b"
-        r"|^jpo\b|\bjourn[eé]es?\s+portes?\s+ouvertes?\b", re.I)),
+        r"|^jpo\b|\bjourn[eé]es?\s+portes?\s+ouvertes?\b"
+        # fautes de frappe : "Susceptible d'etre modfiee", "(susceptible d'êre modifié)"
+        r"|\bsuscep\w*\s+d.\s*[eê]t?r?e\b"
+        # messages aux convives, vœux, consignes
+        r"|^(?!.*\bg[aâ]teau).*\banniversaire\b|\bjoyeu(x|ses)\s+(f[eê]tes|no[eë]l)\b|^bonnes?\s+(vacances?|f[eê]tes|ann[eé]e|journ[eé]e)\b"
+        r"|\bbelle\s+rentr[eé]e\b|^bienvenue\b|^bonjour\b|^[aà]\s+demain\b|^merci\b|^pensez\b"
+        r"|^voir\s+(les?|la|l'|carte)\b|\bconsult(ez|er|able)\b|https?://|\bwww\.|\S+@\S+\.[a-z]{2,}"
+        r"|\bpanne\b|\bprobl[eè]mes?\s+(technique|de\s+livraison)|\bplan\s+canicule\b|\balerte\s+m[eé]t[eé]o\b"
+        r"|\br[eé]servations?\b|\br[eé]serv[eé]e?\s+(pour|aux?)\b|\bjauge\b|\bindisponible\b|^test\s*\d*\b"
+        # origine des viandes sur sa propre ligne : "(viandes origine France)", "Né : France/élevé : France"
+        r"|^\(?\s*((viandes?|hach[eé]e?|b(oe|œ)uf|porc|volailles?)\s+)?(origine|provenance)s?\b|^n[eé]e?\s*:", re.I)),
     # phrase adressée aux convives : "Notre équipe sera ravie de vous accueillir…"
     ("NOTICE", re.compile(r"^(?=.{30,}).*\b(vous|nous|notre|votre|vos|nos|[eé]quipe)\b", re.I)),
+    # composition du plat de la ligne précédente : "(tomate, origan, ail, oignon)", "(contient du laitage)",
+    # "Pesto, oignons, lait, farine, ail, crème"
+    ("NOTICE", re.compile(
+        r"^\((?=(?:[^,]*,){2}|.*\b(contient|label|sans\s+gluten|quantit[eé]|disponibilit[eé])\b).*\)$"
+        r"|^(?=[^()]*$)(?=(?:[^,;]*[,;]){3}).*\b(farine|concentr[eé]|tomate\s+pel[eé]e|bouillon|f[eé]cule)\b", re.I)),
 ]
 
 _NAMED_ALLERGENS = {
@@ -409,6 +428,14 @@ def parse(raw: str) -> Parsed:
             elif part:
                 p.flags.append(f"unknown_allergen:{part}")
         p.allergen_ids = sorted(set(p.allergen_ids))
+        return p
+
+    # allergènes nommés sans le mot "allergène" : "Gluten", "Gluten, moutarde" ("Lait" ou "Céleri" seuls
+    # peuvent être un plat, il en faut deux, sauf "gluten" et quelques autres sans ambiguïté)
+    parts = [x.strip(" .") for x in re.split(r"\s*[,;/]\s*|\s+et\s+", fold(text))]
+    if (all(x in _NAMED_ALLERGENS for x in parts)
+            and (len(parts) >= 2 or parts[0] in {"gluten", "lactose", "sulfite", "sulfites", "lupin"})):
+        p.kind, p.allergen_ids = KIND_ALLERGEN_ONLY, sorted({_NAMED_ALLERGENS[x] for x in parts})
         return p
 
     if kind := _info_kind(text):
